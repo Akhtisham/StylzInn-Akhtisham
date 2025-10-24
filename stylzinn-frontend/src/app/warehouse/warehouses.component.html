@@ -1,0 +1,93 @@
+<mat-card class="page-card">
+  <!-- Header Toolbar -->
+  <mat-toolbar color="primary" class="toolbar">
+    <span class="title">🏬 Warehouses</span>
+    <span class="spacer"></span>
+
+    <mat-form-field appearance="outline" class="search-field" *ngIf="!showForm">
+      <mat-label>Search warehouse...</mat-label>
+      <input
+        matInput
+        (keyup)="dataSource.filter = $any($event.target).value.trim().toLowerCase()"
+        placeholder="Search by name or location"
+      />
+      <mat-icon matSuffix>search</mat-icon>
+    </mat-form-field>
+
+    <button mat-flat-button color="accent" (click)="openForm()">
+      <mat-icon>add</mat-icon>
+      Add Warehouse
+    </button>
+  </mat-toolbar>
+
+  <!-- FORM SECTION -->
+  <section *ngIf="showForm" class="form-section mat-elevation-z2 animate-fade">
+    <h3 class="form-title">{{ isEditing ? 'Edit Warehouse' : 'Add New Warehouse' }}</h3>
+
+    <form [formGroup]="form" (ngSubmit)="saveWarehouse()" class="form-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name" placeholder="Enter warehouse name" />
+        <mat-error *ngIf="form.get('name')?.hasError('required')">Name is required</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Location</mat-label>
+        <input matInput formControlName="location" placeholder="Enter location" />
+        <mat-error *ngIf="form.get('location')?.hasError('required')">Location is required</mat-error>
+      </mat-form-field>
+
+      <div class="actions">
+        <button mat-stroked-button color="warn" type="button" (click)="cancelForm()">
+          <mat-icon>cancel</mat-icon>
+          Cancel
+        </button>
+        <button mat-flat-button color="primary" type="submit" [disabled]="form.invalid">
+          <mat-icon>{{ isEditing ? 'update' : 'check_circle' }}</mat-icon>
+          {{ isEditing ? 'Update' : 'Create' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- TABLE SECTION -->
+  <section *ngIf="!showForm" class="table-section animate-fade">
+    <table mat-table [dataSource]="dataSource" class="mat-elevation-z2 modern-table">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let e">{{ e.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let e">{{ e.name }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="location">
+        <th mat-header-cell *matHeaderCellDef>Location</th>
+        <td mat-cell *matCellDef="let e">{{ e.location }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let e" class="action-buttons">
+          <button mat-icon-button color="primary" (click)="openForm(e)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="deleteWarehouse(e.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr
+        mat-row
+        *matRowDef="let row; columns: displayedColumns"
+        class="row-hover"
+      ></tr>
+    </table>
+
+    <mat-paginator [pageSize]="5"></mat-paginator>
+  </section>
+</mat-card>
