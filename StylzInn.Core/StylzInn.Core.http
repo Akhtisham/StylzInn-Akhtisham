@@ -1,0 +1,6 @@
+@StylzInn.Core_HostAddress = http://localhost:5240
+
+GET {{StylzInn.Core_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
